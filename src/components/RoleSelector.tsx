@@ -2,21 +2,10 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Shield, Stethoscope, Briefcase } from 'lucide-react';
 
-interface RoleSelectorProps {
-  onRoleSwitched?: () => void;
-}
-
-export const RoleSelector: React.FC<RoleSelectorProps> = ({ onRoleSwitched }) => {
+export const RoleSelector: React.FC = () => {
   const { currentUser, switchRole } = useAuth();
 
   if (!currentUser) return null;
-
-  const handleSwap = (role: 'doctor' | 'dealer' | 'admin') => {
-    switchRole(role);
-    if (onRoleSwitched) {
-      onRoleSwitched();
-    }
-  };
 
   return (
     <div 
@@ -42,7 +31,7 @@ export const RoleSelector: React.FC<RoleSelectorProps> = ({ onRoleSwitched }) =>
       <div style={{ display: 'flex', gap: '8px' }}>
         <button 
           className={`btn btn-small ${currentUser.role === 'doctor' ? 'btn-solid' : ''}`}
-          onClick={() => handleSwap('doctor')}
+          onClick={() => switchRole('doctor')}
           title="Switch to Dr. Ananya (Doctor)"
         >
           <Stethoscope size={12} />
@@ -51,7 +40,7 @@ export const RoleSelector: React.FC<RoleSelectorProps> = ({ onRoleSwitched }) =>
 
         <button 
           className={`btn btn-small ${currentUser.role === 'dealer' ? 'btn-solid' : ''}`}
-          onClick={() => handleSwap('dealer')}
+          onClick={() => switchRole('dealer')}
           title="Switch to Devesh Supplies (Dealer)"
         >
           <Briefcase size={12} />
@@ -60,7 +49,7 @@ export const RoleSelector: React.FC<RoleSelectorProps> = ({ onRoleSwitched }) =>
 
         <button 
           className={`btn btn-small ${currentUser.role === 'admin' ? 'btn-solid' : ''}`}
-          onClick={() => handleSwap('admin')}
+          onClick={() => switchRole('admin')}
           title="Switch to Admin"
         >
           <Shield size={12} />

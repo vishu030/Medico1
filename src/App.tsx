@@ -1,24 +1,23 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { RoleSelector } from './components/RoleSelector';
-import { VisitPage } from './pages/VisitPage';
 import { LoginRegister } from './pages/LoginRegister';
 import { DoctorDashboard } from './pages/DoctorDashboard';
 import { DealerDashboard } from './pages/DealerDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
+import { AccountsPage } from './pages/AccountsPage';
 
 const AppContent: React.FC = () => {
-  const { currentUser } = useAuth();
-  const [activeView, setActiveView] = useState<'visit' | 'portal'>('visit');
+  const { currentUser, activeNav } = useAuth();
 
-  const renderContent = () => {
-    if (activeView === 'visit') {
-      return <VisitPage onGoToPortal={() => setActiveView('portal')} />;
-    }
-
+  const renderDashboard = () => {
     if (!currentUser) {
       return <LoginRegister />;
+    }
+
+    if (activeNav === 'accounts') {
+      return <AccountsPage />;
     }
 
     switch (currentUser.role) {
@@ -43,15 +42,15 @@ const AppContent: React.FC = () => {
       </div>
 
       {/* Floating navigation header */}
-      <Navbar activeView={activeView} onSelectView={setActiveView} />
+      <Navbar />
 
-      {/* Primary Viewport */}
+      {/* Primary Dashboard viewport */}
       <main style={{ minHeight: '70vh' }}>
-        {renderContent()}
+        {renderDashboard()}
       </main>
 
       {/* Interactive Switchboard helper for testing */}
-      <RoleSelector onRoleSwitched={() => setActiveView('portal')} />
+      <RoleSelector />
 
       {/* Standardized academic footer */}
       <footer className="container" style={{ marginTop: '80px' }}>

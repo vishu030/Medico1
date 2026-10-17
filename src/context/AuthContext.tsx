@@ -1,8 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { mockDb, User, Role } from '../utils/mockDb';
 
+export type NavView = 'dashboard' | 'accounts';
+
 interface AuthContextType {
   currentUser: User | null;
+  activeNav: NavView;
+  setActiveNav: (nav: NavView) => void;
   login: (username: string) => Promise<boolean>;
   logout: () => void;
   register: (userData: Omit<User, 'isVerified'>) => Promise<User>;
@@ -14,14 +18,34 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [activeNav, setActiveNav] = useState<NavView>('dashboard');
+
 
   useEffect(() => {
-    // Check if user session is persisted
+    // Check for direct URL parameters (e.g. ?user=dr_ananya&nav=accounts)
+    const params = new URLSearchParams(window.location.search);
+    const urlUser = params.get('user');
+    const urlNav = params.get('nav') as NavView;
+
+    if (urlNav === 'accounts' || urlNav === 'dashboard') {
+      setActiveNav(urlNav);
+    }
+
+    if (urlUser) {
+      const dbUsers = mockDb.getUsers();
+      const matched = dbUsers.find((u) => u.username.toLowerCase() === urlUser.toLowerCase());
+      if (matched) {
+        setCurrentUser(matched);
+        localStorage.setItem('medico_session', JSON.stringify(matched));
+        return;
+      }
+    }
+
+    // Otherwise check if user session is persisted
     const saved = localStorage.getItem('medico_session');
     if (saved) {
       try {
         const parsed = JSON.parse(saved) as User;
-        // Fetch fresh copy from mock DB to get latest verification status
         const dbUsers = mockDb.getUsers();
         const fresh = dbUsers.find((u) => u.username === parsed.username);
         if (fresh) {
@@ -107,7 +131,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ currentUser, login, logout, register, switchRole, refreshUser }}>
+    <AuthContext.Provider value={{ currentUser, activeNav, setActiveNav, login, logout, register, switchRole, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

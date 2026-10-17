@@ -133,4 +133,51 @@ export const audioAlert = {
       console.error('Failed to play sonar ping:', err);
     }
   },
+
+  // Plays an uplifting financial transaction success chime
+  playPaymentSuccess: (): void => {
+    try {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+      // Uplifting major arpeggio chords: C5 -> E5 -> G5 -> C6
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+        gain.gain.setValueAtTime(0, now + idx * 0.09);
+        gain.gain.linearRampToValueAtTime(0.2, now + idx * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 0.5);
+      });
+    } catch (err) {
+      console.error('Failed to play payment success audio:', err);
+    }
+  },
+
+  // Plays a crisp notification ping for reminders and alerts
+  playReminderPing: (): void => {
+    try {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(659.25, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.4);
+    } catch (err) {
+      console.error('Failed to play reminder audio:', err);
+    }
+  },
 };
+

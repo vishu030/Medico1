@@ -74,6 +74,48 @@ export interface EmergencyBroadcast {
   expiresAt: string; // ISO string (5 minutes after creation)
 }
 
+export type PaymentStatus = 'pending' | 'paid' | 'overdue' | 'partial';
+export type PaymentMethod = 'UPI' | 'Net Banking' | 'Hospital PO / Credit' | 'NEFT / RTGS' | 'Cheque' | 'Cash';
+
+export interface BillLineItem {
+  name: string;
+  category: 'implant' | 'instrumentation' | 'consumable' | 'service';
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
+
+export interface SurgeryBill {
+  id: string;
+  invoiceNumber: string;
+  bookingId?: string;
+  caseReferenceId: string;
+  doctorUsername: string;
+  doctorName: string;
+  dealerUsername: string;
+  dealerName: string;
+  patientHospital: string;
+  surgeryProcedure: string;
+  surgeryDate: string; // YYYY-MM-DD
+  dueDate: string; // YYYY-MM-DD
+  items: BillLineItem[];
+  subtotal: number;
+  taxRate: number; // e.g. 12%
+  taxAmount: number;
+  otHandlingCharges: number;
+  totalAmount: number;
+  amountPaid: number;
+  balanceDue: number;
+  status: PaymentStatus;
+  paymentMethod?: PaymentMethod;
+  paymentDate?: string;
+  transactionRef?: string;
+  createdAt: string;
+  notes?: string;
+  lastReminderSentAt?: string;
+}
+
+
 // Haversine Distance Helper (calculates distance in km between two lat/lng coordinates)
 export function getHaversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371; // Radius of the earth in km
@@ -146,6 +188,28 @@ const DEFAULT_USERS: User[] = [
     address: 'GB Road, Thane',
     lat: 19.2183,
     lng: 72.9781, // >20km from KEM Hospital (~27km)
+  },
+  {
+    username: 'dr_vikram',
+    role: 'doctor',
+    name: 'Dr. Vikram Malhotra',
+    isVerified: true,
+    licenseNumber: 'MCI-2012-73194',
+    licenseDocument: 'medical_reg_malhotra.pdf',
+    address: 'Lilavati Hospital, Bandra, Mumbai',
+    lat: 19.0522,
+    lng: 72.8295,
+  },
+  {
+    username: 'dr_priya',
+    role: 'doctor',
+    name: 'Dr. Priya Desai',
+    isVerified: true,
+    licenseNumber: 'MCI-2017-64019',
+    licenseDocument: 'medical_reg_desai.pdf',
+    address: 'PD Hinduja Hospital, Mahim, Mumbai',
+    lat: 19.0330,
+    lng: 72.8397,
   },
   {
     username: 'admin',
@@ -286,6 +350,240 @@ const DEFAULT_FEEDBACK: Feedback[] = [
   },
 ];
 
+const DEFAULT_BILLS: SurgeryBill[] = [
+  {
+    id: 'bill-101',
+    invoiceNumber: 'INV-2026-0841',
+    bookingId: 'bk-1',
+    caseReferenceId: 'CASE-2026-9874A',
+    doctorUsername: 'dr_ananya',
+    doctorName: 'Dr. Ananya Sharma',
+    dealerUsername: 'devesh_implants',
+    dealerName: 'Devesh Ortho Supplies',
+    patientHospital: 'KEM Hospital, Parel, Mumbai (OT-3)',
+    surgeryProcedure: 'Posterior Lumbar Interbody Fusion (PLIF L4-L5)',
+    surgeryDate: getRelativeDateString(-2),
+    dueDate: getRelativeDateString(3),
+    items: [
+      { name: 'Pedicle Screw Titanium 6.5mm x 45mm (Qty: 4)', category: 'implant', quantity: 4, unitPrice: 12000, total: 48000 },
+      { name: 'Titanium Spinal Connecting Rods 5.5mm (Qty: 2)', category: 'implant', quantity: 2, unitPrice: 4000, total: 8000 },
+      { name: 'Crosslink Transverse Connector 45mm', category: 'implant', quantity: 1, unitPrice: 5000, total: 5000 },
+      { name: 'Sterile Instrument Set Tray & Driver Rental', category: 'instrumentation', quantity: 1, unitPrice: 3500, total: 3500 },
+    ],
+    subtotal: 64500,
+    taxRate: 12,
+    taxAmount: 7740,
+    otHandlingCharges: 2500,
+    totalAmount: 74740,
+    amountPaid: 0,
+    balanceDue: 74740,
+    status: 'pending',
+    createdAt: new Date('2026-08-21T11:00:00').toISOString(),
+    notes: 'Sterile kit delivered directly to KEM OT-3. 30 days institutional terms.',
+  },
+  {
+    id: 'bill-102',
+    invoiceNumber: 'INV-2026-0819',
+    bookingId: 'bk-2',
+    caseReferenceId: 'CASE-2026-1104C',
+    doctorUsername: 'dr_ananya',
+    doctorName: 'Dr. Ananya Sharma',
+    dealerUsername: 'apex_ortho',
+    dealerName: 'Apex Orthopedics Ltd',
+    patientHospital: 'Lilavati Hospital, Bandra, Mumbai (OT-1)',
+    surgeryProcedure: 'Anterior Cervical Discectomy & Fusion (ACDF C5-C6)',
+    surgeryDate: getRelativeDateString(-8),
+    dueDate: getRelativeDateString(-1),
+    items: [
+      { name: 'Cervical Plate Titanium 4-Hole 22mm', category: 'implant', quantity: 1, unitPrice: 8000, total: 8000 },
+      { name: 'Self-Tapping Cervical Screws 14mm (Qty: 4)', category: 'implant', quantity: 4, unitPrice: 1200, total: 4800 },
+      { name: 'Sterile Cervical Caddy Rental', category: 'instrumentation', quantity: 1, unitPrice: 2000, total: 2000 },
+    ],
+    subtotal: 14800,
+    taxRate: 12,
+    taxAmount: 1776,
+    otHandlingCharges: 1500,
+    totalAmount: 18076,
+    amountPaid: 0,
+    balanceDue: 18076,
+    status: 'overdue',
+    createdAt: new Date('2026-08-15T15:30:00').toISOString(),
+    notes: 'Past due payment reminder notice issued.',
+  },
+  {
+    id: 'bill-103',
+    invoiceNumber: 'INV-2026-0775',
+    caseReferenceId: 'CASE-2026-8840B',
+    doctorUsername: 'dr_ananya',
+    doctorName: 'Dr. Ananya Sharma',
+    dealerUsername: 'devesh_implants',
+    dealerName: 'Devesh Ortho Supplies',
+    patientHospital: 'KEM Hospital, Parel, Mumbai (OT-2)',
+    surgeryProcedure: 'Proximal Humeral Locking Plate Internal Fixation',
+    surgeryDate: getRelativeDateString(-18),
+    dueDate: getRelativeDateString(-3),
+    items: [
+      { name: 'Locking Proximal Humeral Plate 4-Hole Titanium', category: 'implant', quantity: 1, unitPrice: 18000, total: 18000 },
+      { name: 'Titanium Locking Screws 3.5mm (Qty: 6)', category: 'implant', quantity: 6, unitPrice: 900, total: 5400 },
+    ],
+    subtotal: 23400,
+    taxRate: 12,
+    taxAmount: 2808,
+    otHandlingCharges: 1500,
+    totalAmount: 27708,
+    amountPaid: 27708,
+    balanceDue: 0,
+    status: 'paid',
+    paymentMethod: 'UPI',
+    paymentDate: getRelativeDateString(-5),
+    transactionRef: 'UPI-ICICI-9982410842',
+    createdAt: new Date('2026-08-05T12:00:00').toISOString(),
+    notes: 'Settled in full via UPI online checkout.',
+  },
+  {
+    id: 'bill-104',
+    invoiceNumber: 'INV-2026-0710',
+    caseReferenceId: 'CASE-2026-7721D',
+    doctorUsername: 'dr_ananya',
+    doctorName: 'Dr. Ananya Sharma',
+    dealerUsername: 'apex_ortho',
+    dealerName: 'Apex Orthopedics Ltd',
+    patientHospital: 'KEM Hospital, Parel, Mumbai',
+    surgeryProcedure: 'Total Knee Arthroplasty (TKA Left)',
+    surgeryDate: getRelativeDateString(-30),
+    dueDate: getRelativeDateString(-15),
+    items: [
+      { name: 'Total Knee Replacement Femoral Component Size 4', category: 'implant', quantity: 1, unitPrice: 45000, total: 45000 },
+      { name: 'Tibial Baseplate & Polyethylene Insert 10mm', category: 'implant', quantity: 1, unitPrice: 18000, total: 18000 },
+      { name: 'Bone Cement with Gentamicin (2 Packs)', category: 'consumable', quantity: 2, unitPrice: 2800, total: 5600 },
+    ],
+    subtotal: 68600,
+    taxRate: 12,
+    taxAmount: 8232,
+    otHandlingCharges: 2500,
+    totalAmount: 79332,
+    amountPaid: 79332,
+    balanceDue: 0,
+    status: 'paid',
+    paymentMethod: 'NEFT / RTGS',
+    paymentDate: getRelativeDateString(-16),
+    transactionRef: 'NEFT-HDFC-00984128',
+    createdAt: new Date('2026-07-24T10:00:00').toISOString(),
+    notes: 'Settled in full via Hospital NEFT batch.',
+  },
+  {
+    id: 'bill-105',
+    invoiceNumber: 'INV-2026-0855',
+    caseReferenceId: 'CASE-2026-6632E',
+    doctorUsername: 'dr_rahul',
+    doctorName: 'Dr. Rahul Mehta',
+    dealerUsername: 'devesh_implants',
+    dealerName: 'Devesh Ortho Supplies',
+    patientHospital: 'Fortis Hospital, Mulund, Mumbai',
+    surgeryProcedure: 'Distal Femur Fracture Locking Compression Fixation',
+    surgeryDate: getRelativeDateString(-4),
+    dueDate: getRelativeDateString(5),
+    items: [
+      { name: 'Locking Distal Femur Plate 8-Hole Left', category: 'implant', quantity: 1, unitPrice: 24000, total: 24000 },
+      { name: 'Locking Screws 4.5mm (Qty: 8)', category: 'implant', quantity: 8, unitPrice: 850, total: 6800 },
+    ],
+    subtotal: 30800,
+    taxRate: 12,
+    taxAmount: 3696,
+    otHandlingCharges: 2000,
+    totalAmount: 36496,
+    amountPaid: 0,
+    balanceDue: 36496,
+    status: 'pending',
+    createdAt: new Date('2026-08-19T09:15:00').toISOString(),
+    notes: 'Sterile delivery confirmed by Fortis OT supervisor.',
+  },
+  {
+    id: 'bill-106',
+    invoiceNumber: 'INV-2026-0802',
+    caseReferenceId: 'CASE-2026-3390H',
+    doctorUsername: 'dr_vikram',
+    doctorName: 'Dr. Vikram Malhotra',
+    dealerUsername: 'devesh_implants',
+    dealerName: 'Devesh Ortho Supplies',
+    patientHospital: 'Lilavati Hospital, Bandra, Mumbai',
+    surgeryProcedure: 'Scoliosis Multi-level Spinal Deformity Correction',
+    surgeryDate: getRelativeDateString(-14),
+    dueDate: getRelativeDateString(-2),
+    items: [
+      { name: 'Pedicle Screw Titanium Polyaxial (Qty: 10)', category: 'implant', quantity: 10, unitPrice: 12000, total: 120000 },
+      { name: 'Cobalt Chrome Dual Rods 5.5mm x 400mm', category: 'implant', quantity: 2, unitPrice: 9500, total: 19000 },
+      { name: 'Sublaminar Titanium Wires (Pack of 6)', category: 'implant', quantity: 1, unitPrice: 6000, total: 6000 },
+    ],
+    subtotal: 145000,
+    taxRate: 12,
+    taxAmount: 17400,
+    otHandlingCharges: 4000,
+    totalAmount: 166400,
+    amountPaid: 80000,
+    balanceDue: 86400,
+    status: 'overdue',
+    createdAt: new Date('2026-08-09T17:00:00').toISOString(),
+    notes: 'Partial ₹80,000 paid via Cheque #492811. Balance ₹86,400 overdue.',
+  },
+  {
+    id: 'bill-107',
+    invoiceNumber: 'INV-2026-0860',
+    caseReferenceId: 'CASE-2026-1172K',
+    doctorUsername: 'dr_priya',
+    doctorName: 'Dr. Priya Desai',
+    dealerUsername: 'devesh_implants',
+    dealerName: 'Devesh Ortho Supplies',
+    patientHospital: 'PD Hinduja Hospital, Mahim, Mumbai',
+    surgeryProcedure: 'Hemiarthroplasty Bipolar Hip Fixation',
+    surgeryDate: getRelativeDateString(-1),
+    dueDate: getRelativeDateString(12),
+    items: [
+      { name: 'Bipolar Femoral Head Titanium 44mm', category: 'implant', quantity: 1, unitPrice: 22000, total: 22000 },
+      { name: 'Cementless Corail-type Hip Stem Size 11', category: 'implant', quantity: 1, unitPrice: 28000, total: 28000 },
+    ],
+    subtotal: 50000,
+    taxRate: 12,
+    taxAmount: 6000,
+    otHandlingCharges: 2200,
+    totalAmount: 58200,
+    amountPaid: 0,
+    balanceDue: 58200,
+    status: 'pending',
+    createdAt: new Date('2026-08-22T14:40:00').toISOString(),
+    notes: 'Direct consignment to Hinduja OT-5.',
+  },
+  {
+    id: 'bill-108',
+    invoiceNumber: 'INV-2026-0744',
+    caseReferenceId: 'CASE-2026-0963L',
+    doctorUsername: 'dr_priya',
+    doctorName: 'Dr. Priya Desai',
+    dealerUsername: 'devesh_implants',
+    dealerName: 'Devesh Ortho Supplies',
+    patientHospital: 'PD Hinduja Hospital, Mahim, Mumbai',
+    surgeryProcedure: 'Modular Radial Head Replacement',
+    surgeryDate: getRelativeDateString(-25),
+    dueDate: getRelativeDateString(-10),
+    items: [
+      { name: 'Modular Radial Head Component Titanium', category: 'implant', quantity: 1, unitPrice: 21000, total: 21000 },
+    ],
+    subtotal: 21000,
+    taxRate: 12,
+    taxAmount: 2520,
+    otHandlingCharges: 1500,
+    totalAmount: 25020,
+    amountPaid: 25020,
+    balanceDue: 0,
+    status: 'paid',
+    paymentMethod: 'Hospital PO / Credit',
+    paymentDate: getRelativeDateString(-11),
+    transactionRef: 'PO-HINDUJA-2026-0819',
+    createdAt: new Date('2026-07-29T11:20:00').toISOString(),
+    notes: 'Paid via Hospital purchase order credit settlement.',
+  },
+];
+
 // Initialize DB if not present
 const getTable = <T>(key: string, defaultData: T[]): T[] => {
   const data = localStorage.getItem(`medico_${key}`);
@@ -302,7 +600,20 @@ const saveTable = <T>(key: string, data: T[]): void => {
 
 export const mockDb = {
   // Users
-  getUsers: (): User[] => getTable('users', DEFAULT_USERS),
+  getUsers: (): User[] => {
+    const users = getTable('users', DEFAULT_USERS);
+    let changed = false;
+    DEFAULT_USERS.forEach((defU) => {
+      if (!users.some((u) => u.username === defU.username)) {
+        users.push(defU);
+        changed = true;
+      }
+    });
+    if (changed) {
+      saveTable('users', users);
+    }
+    return users;
+  },
   saveUsers: (users: User[]): void => saveTable('users', users),
   
   // Implants
@@ -338,6 +649,89 @@ export const mockDb = {
   // Broadcasts
   getBroadcasts: (): EmergencyBroadcast[] => getTable('broadcasts', []),
   saveBroadcasts: (broadcasts: EmergencyBroadcast[]): void => saveTable('broadcasts', broadcasts),
+
+  // Surgery Bills & Accounts
+  getBills: (): SurgeryBill[] => {
+    const bills = getTable('bills', DEFAULT_BILLS);
+    // Auto-flag overdue bills if due date is past today and balanceDue > 0
+    const todayStr = new Date('2026-08-23T23:08:00').toISOString().split('T')[0];
+    let changed = false;
+    const checked = bills.map((bill) => {
+      if (bill.balanceDue > 0 && bill.dueDate < todayStr && bill.status === 'pending') {
+        changed = true;
+        return { ...bill, status: 'overdue' as PaymentStatus };
+      }
+      return bill;
+    });
+    if (changed) {
+      saveTable('bills', checked);
+      return checked;
+    }
+    return bills;
+  },
+  saveBills: (bills: SurgeryBill[]): void => saveTable('bills', bills),
+
+  payBill: (billId: string, paymentMethod: PaymentMethod, transactionRef?: string): SurgeryBill => {
+    const bills = mockDb.getBills();
+    const idx = bills.findIndex((b) => b.id === billId);
+    if (idx === -1) throw new Error('Bill not found');
+    const bill = bills[idx];
+    bill.amountPaid = bill.totalAmount;
+    bill.balanceDue = 0;
+    bill.status = 'paid';
+    bill.paymentMethod = paymentMethod;
+    bill.paymentDate = new Date().toISOString().split('T')[0];
+    bill.transactionRef = transactionRef || `TXN-${paymentMethod.toUpperCase().replace(/\s+/g, '')}-${Date.now().toString().slice(-8)}`;
+    bills[idx] = bill;
+    mockDb.saveBills(bills);
+    return bill;
+  },
+
+  recordOfflinePayment: (
+    billId: string, 
+    amount: number, 
+    paymentMethod: PaymentMethod, 
+    notes?: string
+  ): SurgeryBill => {
+    const bills = mockDb.getBills();
+    const idx = bills.findIndex((b) => b.id === billId);
+    if (idx === -1) throw new Error('Bill not found');
+    const bill = bills[idx];
+    const newPaid = Math.min(bill.totalAmount, bill.amountPaid + amount);
+    bill.amountPaid = newPaid;
+    bill.balanceDue = Math.max(0, bill.totalAmount - newPaid);
+    bill.status = bill.balanceDue === 0 ? 'paid' : 'partial';
+    bill.paymentMethod = paymentMethod;
+    bill.paymentDate = new Date().toISOString().split('T')[0];
+    if (notes) {
+      bill.notes = bill.notes ? `${bill.notes} | ${notes}` : notes;
+    }
+    bills[idx] = bill;
+    mockDb.saveBills(bills);
+    return bill;
+  },
+
+  createBill: (billData: Omit<SurgeryBill, 'id' | 'createdAt'>): SurgeryBill => {
+    const bills = mockDb.getBills();
+    const newBill: SurgeryBill = {
+      ...billData,
+      id: `bill-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+    };
+    bills.unshift(newBill);
+    mockDb.saveBills(bills);
+    return newBill;
+  },
+
+  sendPaymentReminder: (billId: string): SurgeryBill => {
+    const bills = mockDb.getBills();
+    const idx = bills.findIndex((b) => b.id === billId);
+    if (idx === -1) throw new Error('Bill not found');
+    bills[idx].lastReminderSentAt = new Date().toISOString();
+    mockDb.saveBills(bills);
+    return bills[idx];
+  },
+
 
   // Custom DB Methods
   addImplant: (implant: Omit<Implant, 'id'>): Implant => {
