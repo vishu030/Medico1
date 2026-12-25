@@ -30,3 +30,16 @@ dist-ssr/
 *.sln
 *.sw?
 test_edge.png
+node_modules/
+dist/
+.vite/
+*.lock
+BATCH_RECOVERY.md
+PRESENTATION*.md
+*.pptx
+screenshots/
+recovered_images/
+recovery*.py
+ultimate_*.py
+ultimate_*.txt
+repair*.txt
