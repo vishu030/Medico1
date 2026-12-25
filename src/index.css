@@ -123,12 +123,12 @@ h1 em, h2 em, h3 em {
   }
 }
 
-/* Header & Floating Nav */
+/* Header & Navigation Bar (Natural Scroll) */
 .header-nav {
-  position: sticky;
-  top: 20px;
-  z-index: 100;
+  position: relative;
+  margin-top: 20px;
   margin-bottom: 40px;
+  z-index: 10;
 }
 
 .nav-bar {

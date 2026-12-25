@@ -3,7 +3,7 @@ import { Activity, ShieldCheck, Zap, PackageCheck, CheckCircle2, Stethoscope, Br
 import { audioAlert } from '../utils/audioAlert';
 
 interface VisitPageProps {
-  onGoToPortal: () => void;
+  onGoToPortal: (prefillUsername?: string) => void;
 }
 
 export const VisitPage: React.FC<VisitPageProps> = ({ onGoToPortal }) => {
@@ -76,7 +76,7 @@ export const VisitPage: React.FC<VisitPageProps> = ({ onGoToPortal }) => {
           </p>
 
           <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <button className="btn btn-solid" style={{ padding: '14px 28px', fontSize: '16px' }} onClick={onGoToPortal}>
+            <button className="btn btn-solid" style={{ padding: '14px 28px', fontSize: '16px' }} onClick={() => onGoToPortal()}>
               <span>Launch Demo Portal / Log In</span>
               <ArrowRight size={18} />
             </button>
@@ -329,7 +329,7 @@ export const VisitPage: React.FC<VisitPageProps> = ({ onGoToPortal }) => {
               <span className="mono-text" style={{ fontSize: '11px', color: 'var(--accent)', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>Demo Credential</span>
               <h4 style={{ fontSize: '18px' }}>Dr. Ananya Sharma (Doctor)</h4>
               <p style={{ fontSize: '13px', color: 'var(--text-dim)', marginTop: '4px' }}>MCI License: MCI-2015-87632 | Location: KEM Hospital, Mumbai</p>
-              <button className="btn btn-small btn-solid" style={{ marginTop: '16px' }} onClick={onGoToPortal}>Log In As Doctor</button>
+              <button className="btn btn-small btn-solid" style={{ marginTop: '16px' }} onClick={() => onGoToPortal('dr_ananya')}>Log In As Doctor</button>
             </div>
           </div>
         )}
@@ -357,7 +357,7 @@ export const VisitPage: React.FC<VisitPageProps> = ({ onGoToPortal }) => {
               <span className="mono-text" style={{ fontSize: '11px', color: 'var(--accent)', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>Demo Credential</span>
               <h4 style={{ fontSize: '18px' }}>Devesh Ortho Supplies (Dealer)</h4>
               <p style={{ fontSize: '13px', color: 'var(--text-dim)', marginTop: '4px' }}>WDL License: WDL-MH-82761B | Warehouse: Grant Road, Mumbai</p>
-              <button className="btn btn-small btn-solid" style={{ marginTop: '16px' }} onClick={onGoToPortal}>Log In As Dealer</button>
+              <button className="btn btn-small btn-solid" style={{ marginTop: '16px' }} onClick={() => onGoToPortal('devesh_implants')}>Log In As Dealer</button>
             </div>
           </div>
         )}
@@ -385,7 +385,7 @@ export const VisitPage: React.FC<VisitPageProps> = ({ onGoToPortal }) => {
               <span className="mono-text" style={{ fontSize: '11px', color: 'var(--accent)', textTransform: 'uppercase', display: 'block', marginBottom: '8px' }}>Demo Credential</span>
               <h4 style={{ fontSize: '18px' }}>Platform Administrator</h4>
               <p style={{ fontSize: '13px', color: 'var(--text-dim)', marginTop: '4px' }}>System Control Panel | Regulatory Governance</p>
-              <button className="btn btn-small btn-solid" style={{ marginTop: '16px' }} onClick={onGoToPortal}>Log In As Admin</button>
+              <button className="btn btn-small btn-solid" style={{ marginTop: '16px' }} onClick={() => onGoToPortal('admin')}>Log In As Admin</button>
             </div>
           </div>
         )}
@@ -399,7 +399,7 @@ export const VisitPage: React.FC<VisitPageProps> = ({ onGoToPortal }) => {
         <p style={{ color: 'var(--text-dim)', fontSize: '15px', marginBottom: '28px', maxWidth: '560px', margin: '0 auto 28px' }}>
           Access the live portal demo with pre-loaded verified accounts, active surgical inventories, and test broadcast alerts.
         </p>
-        <button className="btn btn-solid" style={{ padding: '14px 32px', fontSize: '16px' }} onClick={onGoToPortal}>
+        <button className="btn btn-solid" style={{ padding: '14px 32px', fontSize: '16px' }} onClick={() => onGoToPortal()}>
           <span>Enter Medico Marketplace Portal</span>
           <ArrowRight size={18} />
         </button>

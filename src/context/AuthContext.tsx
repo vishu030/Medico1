@@ -2,11 +2,14 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { mockDb, User, Role } from '../utils/mockDb';
 
 export type NavView = 'dashboard' | 'accounts';
+export type UnauthView = 'landing' | 'login';
 
 interface AuthContextType {
   currentUser: User | null;
   activeNav: NavView;
   setActiveNav: (nav: NavView) => void;
+  unauthView: UnauthView;
+  setUnauthView: (view: UnauthView) => void;
   login: (username: string) => Promise<boolean>;
   logout: () => void;
   register: (userData: Omit<User, 'isVerified'>) => Promise<User>;
@@ -19,13 +22,18 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [activeNav, setActiveNav] = useState<NavView>('dashboard');
-
+  const [unauthView, setUnauthView] = useState<UnauthView>('landing');
 
   useEffect(() => {
-    // Check for direct URL parameters (e.g. ?user=dr_ananya&nav=accounts)
+    // Check for direct URL parameters (e.g. ?user=dr_ananya&nav=accounts&view=login)
     const params = new URLSearchParams(window.location.search);
     const urlUser = params.get('user');
     const urlNav = params.get('nav') as NavView;
+    const urlView = params.get('view') as UnauthView;
+
+    if (urlView === 'login' || urlView === 'landing') {
+      setUnauthView(urlView);
+    }
 
     if (urlNav === 'accounts' || urlNav === 'dashboard') {
       setActiveNav(urlNav);
@@ -74,6 +82,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = () => {
     setCurrentUser(null);
     localStorage.removeItem('medico_session');
+    setUnauthView('landing');
   };
 
   const register = async (userData: Omit<User, 'isVerified'>): Promise<User> => {
@@ -131,7 +140,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ currentUser, activeNav, setActiveNav, login, logout, register, switchRole, refreshUser }}>
+    <AuthContext.Provider value={{ currentUser, activeNav, setActiveNav, unauthView, setUnauthView, login, logout, register, switchRole, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

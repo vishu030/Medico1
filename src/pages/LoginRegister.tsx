@@ -1,15 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Activity, ShieldCheck, ShieldAlert, LogIn, UserPlus } from 'lucide-react';
+import { Activity, ShieldCheck, ShieldAlert, LogIn, UserPlus, ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import { Role } from '../utils/mockDb';
 
-export const LoginRegister: React.FC = () => {
+interface LoginRegisterProps {
+  onViewOverview?: () => void;
+  initialUsername?: string;
+}
+
+export const LoginRegister: React.FC<LoginRegisterProps> = ({ onViewOverview, initialUsername = '' }) => {
   const { login, register } = useAuth();
   const [isLoginTab, setIsLoginTab] = useState(true);
   
   // Login State
-  const [loginUsername, setLoginUsername] = useState('');
+  const [loginUsername, setLoginUsername] = useState(initialUsername);
   const [loginError, setLoginError] = useState('');
+
+  useEffect(() => {
+    if (initialUsername) {
+      setLoginUsername(initialUsername);
+      setIsLoginTab(true);
+    }
+  }, [initialUsername]);
 
   // Signup State
   const [username, setUsername] = useState('');
@@ -83,18 +95,37 @@ export const LoginRegister: React.FC = () => {
   };
 
   return (
-    <div className="container" style={{ minHeight: '85vh', display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '40px' }}>
-      <div className="glass" style={{ width: '100%', maxWidth: '520px', padding: '40px', boxShadow: '0 20px 50px rgba(0,0,0,0.08)' }}>
+    <div className="container" style={{ minHeight: '85vh', display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '20px', marginBottom: '40px' }}>
+      <div className="glass" style={{ width: '100%', maxWidth: '520px', padding: '36px', boxShadow: '0 20px 50px rgba(0,0,0,0.08)' }}>
         
+        {/* Optional Back to Overview Header */}
+        {onViewOverview && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', paddingBottom: '14px', borderBottom: '1px solid var(--glass-border)' }}>
+            <button 
+              type="button" 
+              className="btn btn-small"
+              onClick={onViewOverview}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              id="btn-view-overview-top"
+            >
+              <ArrowLeft size={14} />
+              <span>Platform Overview</span>
+            </button>
+            <span className="mono-text" style={{ fontSize: '10px', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              PORTAL LOGIN
+            </span>
+          </div>
+        )}
+
         {/* Logo and Header */}
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-            <Activity size={32} color="var(--accent)" />
-            <span className="logo-text" style={{ fontSize: '32px', letterSpacing: '-0.04em' }}>
+        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+            <Activity size={30} color="var(--accent)" />
+            <span className="logo-text" style={{ fontSize: '30px', letterSpacing: '-0.04em' }}>
               medico<em>.</em>
             </span>
           </div>
-          <p style={{ fontSize: '14px', color: 'var(--text-dim)' }}>
+          <p style={{ fontSize: '13.5px', color: 'var(--text-dim)' }}>
             Orthopedic Implant Sourcing & Emergency Marketplace
           </p>
         </div>
@@ -300,6 +331,26 @@ export const LoginRegister: React.FC = () => {
               </>
             )}
           </form>
+        )}
+
+        {/* Bottom Platform Overview link */}
+        {onViewOverview && (
+          <div style={{ marginTop: '28px', textAlign: 'center', borderTop: '1px solid var(--glass-border)', paddingTop: '18px' }}>
+            <p style={{ fontSize: '12.5px', color: 'var(--text-dim)', marginBottom: '8px' }}>
+              Want to see how Medico connects surgeons & certified distributors?
+            </p>
+            <button 
+              type="button"
+              className="btn btn-small"
+              onClick={onViewOverview}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 16px', fontSize: '13px' }}
+              id="btn-view-overview-bottom"
+            >
+              <Sparkles size={14} color="var(--accent)" />
+              <span style={{ fontWeight: 600 }}>Explore Platform Showcase & 5-Min SLA Demo</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
         )}
       </div>
     </div>

@@ -1,19 +1,36 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { RoleSelector } from './components/RoleSelector';
 import { LoginRegister } from './pages/LoginRegister';
+import { VisitPage } from './pages/VisitPage';
 import { DoctorDashboard } from './pages/DoctorDashboard';
 import { DealerDashboard } from './pages/DealerDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { AccountsPage } from './pages/AccountsPage';
 
 const AppContent: React.FC = () => {
-  const { currentUser, activeNav } = useAuth();
+  const { currentUser, activeNav, unauthView, setUnauthView } = useAuth();
+  const [loginPrefill, setLoginPrefill] = useState<string>('');
+
+  const handleGoToPortal = (prefillUsername?: string) => {
+    if (prefillUsername) {
+      setLoginPrefill(prefillUsername);
+    }
+    setUnauthView('login');
+  };
 
   const renderDashboard = () => {
     if (!currentUser) {
-      return <LoginRegister />;
+      if (unauthView === 'landing') {
+        return <VisitPage onGoToPortal={handleGoToPortal} />;
+      }
+      return (
+        <LoginRegister 
+          onViewOverview={() => setUnauthView('landing')} 
+          initialUsername={loginPrefill}
+        />
+      );
     }
 
     if (activeNav === 'accounts') {
@@ -28,7 +45,12 @@ const AppContent: React.FC = () => {
       case 'admin':
         return <AdminDashboard />;
       default:
-        return <LoginRegister />;
+        return (
+          <LoginRegister 
+            onViewOverview={() => setUnauthView('landing')} 
+            initialUsername={loginPrefill}
+          />
+        );
     }
   };
 

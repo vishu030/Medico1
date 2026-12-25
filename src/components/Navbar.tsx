@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { mockDb } from '../utils/mockDb';
-import { ShieldCheck, ShieldAlert, LogOut, Activity, LayoutDashboard, ReceiptText } from 'lucide-react';
+import { ShieldCheck, ShieldAlert, LogOut, Activity, LayoutDashboard, ReceiptText, Compass, LogIn } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
-  const { currentUser, logout, activeNav, setActiveNav } = useAuth();
+  const { currentUser, logout, activeNav, setActiveNav, unauthView, setUnauthView } = useAuth();
   const [pendingCount, setPendingCount] = useState<number>(0);
 
   useEffect(() => {
@@ -32,7 +32,52 @@ export const Navbar: React.FC = () => {
     return () => clearInterval(interval);
   }, [currentUser]);
 
-  if (!currentUser) return null;
+  // Unauthenticated Navigation Bar (Visitors & Public Showcase)
+  if (!currentUser) {
+    return (
+      <header className="header-nav container">
+        <div className="nav-bar glass">
+          {/* Brand Logo */}
+          <div 
+            style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
+            onClick={() => setUnauthView('landing')}
+            title="Medico Home"
+          >
+            <Activity size={24} color="var(--accent)" />
+            <span className="logo-text" style={{ fontSize: '20px', letterSpacing: '-0.03em' }}>
+              medico<em>.</em>
+            </span>
+            <span className="mono-text" style={{ fontSize: '10px', color: 'var(--text-dim)', marginLeft: '4px', background: 'rgba(0,0,0,0.04)', padding: '2px 8px', borderRadius: '12px' }}>
+              SHOWCASE
+            </span>
+          </div>
+
+          {/* Unauthenticated Navigation Tabs */}
+          <nav className="nav-tab-group" aria-label="Public Navigation">
+            <button
+              id="nav-showcase-btn"
+              className={`nav-tab-btn ${unauthView === 'landing' ? 'active' : ''}`}
+              onClick={() => setUnauthView('landing')}
+              title="Platform Overview & 5-Min SLA Simulator"
+            >
+              <Compass size={15} />
+              <span>Platform Overview</span>
+            </button>
+
+            <button
+              id="nav-login-btn"
+              className={`nav-tab-btn ${unauthView === 'login' ? 'active' : ''}`}
+              onClick={() => setUnauthView('login')}
+              title="Portal Sign In & Demo Access"
+            >
+              <LogIn size={15} />
+              <span>Portal Sign In</span>
+            </button>
+          </nav>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="header-nav container">
