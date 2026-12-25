@@ -1078,3 +1078,94 @@ html {
   }
 }
 
+/* ========================================================
+   Hospital Printable Layout & Print Media CSS
+   ======================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm 10mm 8mm 10mm;
+  }
+
+  /* Universal reset for print */
+  html, body {
+    background: #FFFFFF !important;
+    color: #1A1A1A !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100% !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide entire page shell, nav, background blobs, action toolbars */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Make printable document container and all its children visible */
+  .printable-document-sheet,
+  .printable-document-sheet * {
+    visibility: visible;
+  }
+
+  .printable-modal-overlay {
+    position: static !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .printable-document-sheet {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+    color: #1A1A1A !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  .printable-invoice-content {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Hide any toolbar or buttons inside the printable sheet */
+  .no-print,
+  .no-print * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Prevent awkward page breaks in tables and signatures */
+  table, tr, td, th {
+    page-break-inside: avoid !important;
+  }
+
+  .printable-stamp-watermark {
+    opacity: 0.35 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+
