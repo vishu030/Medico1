@@ -21,7 +21,7 @@ const AppContent: React.FC = () => {
   };
 
   const renderDashboard = () => {
-    if (!currentUser) {
+    if (!currentUser) { 
       if (unauthView === 'landing') {
         return <VisitPage onGoToPortal={handleGoToPortal} />;
       }
