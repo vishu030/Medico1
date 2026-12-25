@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { mockDb, SurgeryBill, User, PaymentMethod, BillLineItem } from '../utils/mockDb';
 import { audioAlert } from '../utils/audioAlert';
 import { ThemedDatePicker } from '../components/ThemedDatePicker';
+import { PrintableInvoiceModal } from '../components/PrintableInvoiceModal';
 import { 
   CreditCard, 
   Receipt, 
@@ -14,7 +15,6 @@ import {
   Search, 
   Plus, 
   Send, 
-  Download, 
   Printer, 
   X, 
   Building2, 
@@ -46,6 +46,7 @@ export const AccountsPage: React.FC = () => {
 
   // Modals & Drawers
   const [selectedInvoiceForModal, setSelectedInvoiceForModal] = useState<SurgeryBill | null>(null);
+  const [invoiceModalMode, setInvoiceModalMode] = useState<'slip' | 'invoice'>('slip');
   const [selectedBillForPayment, setSelectedBillForPayment] = useState<SurgeryBill | null>(null);
   const [selectedDoctorForStatement, setSelectedDoctorForStatement] = useState<User | null>(null);
   const [selectedDoctorForPaymentRecord, setSelectedDoctorForPaymentRecord] = useState<User | null>(null);
@@ -610,7 +611,10 @@ export const AccountsPage: React.FC = () => {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <button 
                           className="btn btn-small"
-                          onClick={() => setSelectedInvoiceForModal(bill)}
+                          onClick={() => {
+                            setSelectedInvoiceForModal(bill);
+                            setInvoiceModalMode('invoice');
+                          }}
                           title="View Official Tax Invoice"
                         >
                           <FileText size={13} />
@@ -642,7 +646,10 @@ export const AccountsPage: React.FC = () => {
                         {isPaid && (
                           <button 
                             className="btn btn-small"
-                            onClick={() => setSelectedInvoiceForModal(bill)}
+                            onClick={() => {
+                              setSelectedInvoiceForModal(bill);
+                              setInvoiceModalMode('slip');
+                            }}
                           >
                             <Printer size={13} />
                             <span>Print Receipt</span>
@@ -1045,10 +1052,24 @@ export const AccountsPage: React.FC = () => {
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '6px' }}>
                               <button 
                                 className="btn btn-small"
-                                onClick={() => setSelectedInvoiceForModal(bill)}
+                                onClick={() => {
+                                  setSelectedInvoiceForModal(bill);
+                                  setInvoiceModalMode('invoice');
+                                }}
                                 title="View Tax Invoice"
                               >
                                 <FileText size={12} />
+                              </button>
+
+                              <button 
+                                className="btn btn-small"
+                                onClick={() => {
+                                  setSelectedInvoiceForModal(bill);
+                                  setInvoiceModalMode('slip');
+                                }}
+                                title="Print Hospital OT Slip / Receipt"
+                              >
+                                <Printer size={12} />
                               </button>
 
                               {!isPaid && (
@@ -1154,161 +1175,18 @@ export const AccountsPage: React.FC = () => {
       )}
 
       {/* =========================================================================
-          MODAL 1: OFFICIAL TAX INVOICE PREVIEW MODAL
+          MODAL 1: PRINTABLE HOSPITAL SLIP & OFFICIAL TAX INVOICE MODAL
           ========================================================================= */}
       {selectedInvoiceForModal && (
-        <div className="modal-overlay" onClick={() => setSelectedInvoiceForModal(null)}>
-          <div className="invoice-paper" onClick={(e) => e.stopPropagation()} style={{ maxHeight: '90vh', overflowY: 'auto' }}>
-            {/* Stamp Watermark */}
-            <div className={`invoice-stamp-watermark ${selectedInvoiceForModal.status}`}>
-              {selectedInvoiceForModal.status === 'paid' ? 'SETTLED & PAID' : selectedInvoiceForModal.status === 'overdue' ? 'PAYMENT OVERDUE' : 'PAYMENT PENDING'}
-            </div>
-
-            {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
-              <div>
-                <span className="mono-text" style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--accent)', fontWeight: 700 }}>
-                  TAX INVOICE · MEDICAL DEVICES & SURGICAL IMPLANTS
-                </span>
-                <h2 style={{ fontSize: '26px', margin: '4px 0 2px' }}>{selectedInvoiceForModal.dealerName}</h2>
-                <div style={{ fontSize: '12px', color: '#666', lineHeight: 1.4 }}>
-                  Wholesale Drug License: <strong className="mono-text">WDL-MH-82761B</strong> | GSTIN: <strong className="mono-text">27AABCM8276C1Z8</strong><br />
-                  Orthopedic Logistics Center, Mumbai, Maharashtra
-                </div>
-              </div>
-
-              <button 
-                onClick={() => setSelectedInvoiceForModal(null)} 
-                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <hr />
-
-            {/* Bill Details Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', fontSize: '12.5px', marginBottom: '20px' }}>
-              <div>
-                <span style={{ fontSize: '11px', textTransform: 'uppercase', color: '#888', fontWeight: 600 }}>Billed To:</span>
-                <div style={{ fontWeight: 700, fontSize: '14px', marginTop: '2px' }}>{selectedInvoiceForModal.doctorName}</div>
-                <div style={{ color: '#555' }}>
-                  {selectedInvoiceForModal.patientHospital}<br />
-                  Medical Council Reg: <span className="mono-text">MCI-2015-87632</span>
-                </div>
-              </div>
-
-              <div style={{ textAlign: 'right' }}>
-                <div><strong>Invoice No:</strong> <span className="mono-text">{selectedInvoiceForModal.invoiceNumber}</span></div>
-                <div><strong>Invoice Date:</strong> <span className="mono-text">{selectedInvoiceForModal.createdAt.split('T')[0]}</span></div>
-                <div><strong>Surgery Date:</strong> <span className="mono-text">{selectedInvoiceForModal.surgeryDate}</span></div>
-                <div><strong>Case Reference:</strong> <span className="mono-text" style={{ fontWeight: 700 }}>{selectedInvoiceForModal.caseReferenceId}</span></div>
-                <div><strong>Due Date:</strong> <span className="mono-text" style={{ color: selectedInvoiceForModal.status === 'overdue' ? '#9B2226' : 'inherit' }}>{selectedInvoiceForModal.dueDate}</span></div>
-              </div>
-            </div>
-
-            <div style={{ padding: '8px 12px', background: '#F8F7F5', borderRadius: '8px', marginBottom: '16px', fontSize: '12.5px' }}>
-              <strong>Surgical Procedure:</strong> {selectedInvoiceForModal.surgeryProcedure}
-            </div>
-
-            {/* Itemized Table */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', marginBottom: '16px' }}>
-              <thead>
-                <tr style={{ background: '#2E2E2E', color: '#F1ECE6', textAlign: 'left' }}>
-                  <th style={{ padding: '8px 10px' }}>#</th>
-                  <th style={{ padding: '8px 10px' }}>Description of Implant / Instrument</th>
-                  <th style={{ padding: '8px 10px', textAlign: 'center' }}>HSN</th>
-                  <th style={{ padding: '8px 10px', textAlign: 'center' }}>Qty</th>
-                  <th style={{ padding: '8px 10px', textAlign: 'right' }}>Rate (₹)</th>
-                  <th style={{ padding: '8px 10px', textAlign: 'right' }}>Amount (₹)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {selectedInvoiceForModal.items.map((item, idx) => (
-                  <tr key={idx} style={{ borderBottom: '1px solid #EEE' }}>
-                    <td style={{ padding: '8px 10px' }}>{idx + 1}</td>
-                    <td style={{ padding: '8px 10px', fontWeight: 500 }}>{item.name}</td>
-                    <td style={{ padding: '8px 10px', textAlign: 'center' }} className="mono-text">9021.39</td>
-                    <td style={{ padding: '8px 10px', textAlign: 'center' }} className="mono-text">{item.quantity}</td>
-                    <td style={{ padding: '8px 10px', textAlign: 'right' }} className="mono-text">{formatINR(item.unitPrice)}</td>
-                    <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 600 }} className="mono-text">{formatINR(item.total)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {/* Totals Summary */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '24px' }}>
-              <div style={{ width: '280px', fontSize: '12.5px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-                  <span style={{ color: '#666' }}>Subtotal:</span>
-                  <span className="mono-text">{formatINR(selectedInvoiceForModal.subtotal)}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-                  <span style={{ color: '#666' }}>OT Sterile Kit & Logistics:</span>
-                  <span className="mono-text">{formatINR(selectedInvoiceForModal.otHandlingCharges)}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0' }}>
-                  <span style={{ color: '#666' }}>GST ({selectedInvoiceForModal.taxRate}%):</span>
-                  <span className="mono-text">{formatINR(selectedInvoiceForModal.taxAmount)}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderTop: '2px solid #2E2E2E', fontWeight: 700, fontSize: '14px' }}>
-                  <span>Total Bill Amount:</span>
-                  <span className="mono-text">{formatINR(selectedInvoiceForModal.totalAmount)}</span>
-                </div>
-                {selectedInvoiceForModal.amountPaid > 0 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', color: '#2D6A4F' }}>
-                    <span>Amount Paid:</span>
-                    <span className="mono-text">-{formatINR(selectedInvoiceForModal.amountPaid)}</span>
-                  </div>
-                )}
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderTop: '1px solid #CCC', fontWeight: 700, color: 'var(--accent)' }}>
-                  <span>Balance Due:</span>
-                  <span className="mono-text">{formatINR(selectedInvoiceForModal.balanceDue)}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Footer Terms & Signatures */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '1px solid #EEE', paddingTop: '16px', fontSize: '11px', color: '#777' }}>
-              <div>
-                <strong>Terms & Conditions:</strong><br />
-                1. Sterile implants verified and delivered under sterile batch code protocol.<br />
-                2. Payments due strictly per hospital consignment agreement terms.<br />
-                3. Subject to Mumbai Jurisdiction only.
-              </div>
-
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ width: '140px', height: '40px', borderBottom: '1px solid #333', marginBottom: '4px' }}></div>
-                <span>Authorized Signatory</span>
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '24px' }}>
-              <button 
-                className="btn btn-small"
-                onClick={() => {
-                  window.print();
-                }}
-              >
-                <Printer size={14} />
-                <span>Print Invoice</span>
-              </button>
-
-              <button 
-                className="btn btn-small btn-solid"
-                onClick={() => {
-                  showToast(`Invoice ${selectedInvoiceForModal.invoiceNumber} downloaded as PDF.`);
-                  setSelectedInvoiceForModal(null);
-                }}
-              >
-                <Download size={14} />
-                <span>Download PDF</span>
-              </button>
-            </div>
-          </div>
-        </div>
+        <PrintableInvoiceModal 
+          bill={selectedInvoiceForModal}
+          initialMode={invoiceModalMode}
+          onClose={() => setSelectedInvoiceForModal(null)}
+          onPayClick={(bill) => {
+            setSelectedInvoiceForModal(null);
+            setSelectedBillForPayment(bill);
+          }}
+        />
       )}
 
       {/* =========================================================================
@@ -1322,6 +1200,13 @@ export const AccountsPage: React.FC = () => {
             setSelectedBillForPayment(null);
             loadData();
             showToast(`Payment of ${formatINR(paidBill.totalAmount)} successfully processed! Transaction ID: ${paidBill.transactionRef}`);
+          }}
+          onOpenReceipt={(paidBill) => {
+            setSelectedBillForPayment(null);
+            loadData();
+            setSelectedInvoiceForModal(paidBill);
+            setInvoiceModalMode('slip');
+            showToast(`Payment cleared! Opening Hospital OT Slip & Receipt...`);
           }}
         />
       )}
@@ -1389,9 +1274,10 @@ interface DoctorPaymentModalProps {
   bill: SurgeryBill;
   onClose: () => void;
   onSuccess: (bill: SurgeryBill) => void;
+  onOpenReceipt?: (bill: SurgeryBill) => void;
 }
 
-const DoctorPaymentModal: React.FC<DoctorPaymentModalProps> = ({ bill, onClose, onSuccess }) => {
+const DoctorPaymentModal: React.FC<DoctorPaymentModalProps> = ({ bill, onClose, onSuccess, onOpenReceipt }) => {
   const [method, setMethod] = useState<PaymentMethod>('UPI');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -1679,6 +1565,23 @@ const DoctorPaymentModal: React.FC<DoctorPaymentModalProps> = ({ bill, onClose, 
                 style={{ flex: 1, padding: '12px' }}
               >
                 <span>Return to Accounts</span>
+              </button>
+
+              <button 
+                className="btn btn-small btn-solid"
+                onClick={() => {
+                  if (confirmedBill) {
+                    if (onOpenReceipt) {
+                      onOpenReceipt(confirmedBill);
+                    } else {
+                      onSuccess(confirmedBill);
+                    }
+                  }
+                }}
+                style={{ flex: 1.2, padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+              >
+                <Printer size={15} />
+                <span>Print Receipt / PDF</span>
               </button>
             </div>
           </div>
@@ -2146,8 +2049,8 @@ const DoctorStatementModal: React.FC<DoctorStatementModalProps> = ({ doctor, bil
   const balanceDue = bills.reduce((a, b) => a + b.balanceDue, 0);
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="glass modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '680px', padding: '36px' }}>
+    <div className="modal-overlay printable-modal-overlay" onClick={onClose}>
+      <div className="glass modal-content printable-document-sheet" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '680px', padding: '36px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
           <div>
             <span className="mono-text" style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--accent)', fontWeight: 600 }}>
@@ -2158,7 +2061,7 @@ const DoctorStatementModal: React.FC<DoctorStatementModalProps> = ({ doctor, bil
               Affiliation: {doctor.address} | Registration: {doctor.licenseNumber} | Consignment Partner: {dealerName}
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+          <button className="no-print" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
             <X size={20} />
           </button>
         </div>
@@ -2227,7 +2130,7 @@ const DoctorStatementModal: React.FC<DoctorStatementModalProps> = ({ doctor, bil
           </tbody>
         </table>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '24px' }}>
+        <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '24px' }}>
           <button className="btn btn-small" onClick={() => window.print()}>
             <Printer size={13} />
             <span>Print Statement</span>
